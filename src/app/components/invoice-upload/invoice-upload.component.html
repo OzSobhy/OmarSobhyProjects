@@ -1,0 +1,41 @@
+<div class="upload-container">
+  <h2>Upload Invoice</h2>
+
+  <!-- Add #fileInput to reference it in TS -->
+  <input type="file" (change)="onFileSelected($event)" #fileInput />
+  <button (click)="upload(fileInput)" [disabled]="!selectedFile || loading">Upload</button>
+
+  <div *ngIf="loading">Processing OCR...</div>
+
+  <form *ngIf="invoice && !submitted" (ngSubmit)="submit()" class="invoice-form">
+    <label>Invoice Number: <input [(ngModel)]="invoice.invoiceNumber" name="invoiceNumber"></label>
+    <label>Invoice Date: <input type="date" [(ngModel)]="invoice.invoiceDate" name="invoiceDate"></label>
+    <label>Customer Name: <input [(ngModel)]="invoice.customerName" name="customerName"></label>
+    <label>Total Amount: <input type="number" [(ngModel)]="invoice.totalAmount" name="totalAmount"></label>
+    <label>VAT: <input type="number" [(ngModel)]="invoice.vat" name="vat"></label>
+
+    <h3>Items</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th><th>Qty</th><th>Unit Price</th><th>Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of invoice.items; let i = index">
+          <td><input [(ngModel)]="item.description" name="desc{{i}}"></td>
+          <td><input type="number" [(ngModel)]="item.quantity" name="qty{{i}}"></td>
+          <td><input type="number" [(ngModel)]="item.unitPrice" name="unit{{i}}"></td>
+          <td><input type="number" [(ngModel)]="item.lineTotal" name="line{{i}}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="button" (click)="addItem()">Add Item</button>
+    <br>
+    <button type="submit">Submit Invoice</button>
+  </form>
+
+  <div *ngIf="submitted">
+    ✅ Invoice saved successfully with ID {{ invoice?.id }}
+  </div>
+</div>
